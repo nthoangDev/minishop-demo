@@ -1,0 +1,51 @@
+{% extends "admin/base_site.html" %}
+
+{% block title %}Báo cáo doanh thu theo ngày{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Trang chủ</a> &rsaquo;
+  <a href="{% url 'admin:orders_order_changelist' %}">Đơn hàng</a> &rsaquo;
+  Báo cáo doanh thu
+</div>
+{% endblock %}
+
+{% block content %}
+<h1>Báo cáo doanh thu theo ngày</h1>
+<p>Chỉ tính đơn ở trạng thái <b>Đã giao</b>, nhóm theo ngày tạo đơn.</p>
+
+<form method="get" style="margin-bottom: 16px;">
+  Từ ngày <input type="date" name="from" value="{{ date_from }}">
+  đến ngày <input type="date" name="to" value="{{ date_to }}">
+  <input type="submit" value="Xem">
+  <a href="{% url 'revenue_report' %}">Bỏ lọc</a>
+</form>
+
+{% for e in errors %}<p class="errornote">{{ e }}</p>{% endfor %}
+
+<table>
+  <thead>
+    <tr><th>Ngày</th><th style="text-align:right">Số đơn</th><th style="text-align:right">Tổng thành tiền</th></tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.day|date:"d/m/Y" }}</td>
+      <td style="text-align:right">{{ r.order_count }}</td>
+      <td style="text-align:right">{{ r.revenue|floatformat:"2g" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">Chưa có đơn Đã giao trong khoảng này.</td></tr>
+    {% endfor %}
+  </tbody>
+  {% if rows %}
+  <tfoot>
+    <tr>
+      <th>Tổng</th>
+      <th style="text-align:right">{{ total_orders }}</th>
+      <th style="text-align:right">{{ total_revenue|floatformat:"2g" }}</th>
+    </tr>
+  </tfoot>
+  {% endif %}
+</table>
+{% endblock %}
