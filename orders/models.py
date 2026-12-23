@@ -44,8 +44,11 @@ class Order(models.Model):
         if self.status != old_status and self.status not in self.ALLOWED_TRANSITIONS[old_status]:
             raise ValidationError({"status": "Không thể chuyển trạng thái theo hướng này."})
 
-    def save(self, *args, **kwargs):
+    def clean(self):
+        super().clean()
         self._check_status_rules()
+
+    def save(self, *args, **kwargs):
         self.full_clean(exclude=["total"])
         self.total = self.quantity * self.unit_price
         super().save(*args, **kwargs)
