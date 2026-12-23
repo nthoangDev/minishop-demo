@@ -1,4 +1,5 @@
 asgiref==3.14.0
 Django==5.2.20
+mysqlclient==2.3.2
 sqlparse==0.6.1
 tzdata==2026.6
