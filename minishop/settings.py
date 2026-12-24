@@ -115,6 +115,10 @@ TIME_ZONE = 'Asia/Ho_Chi_Minh'
 
 USE_I18N = True
 
+# Hien thi so co dau phan cach hang nghin (vd 1.225.000,00) cho de doc.
+USE_THOUSAND_SEPARATOR = True
+NUMBER_GROUPING = 3  # locale "vi" de trong muc nay nen phai khai bao thu cong
+
 USE_TZ = True
 
 

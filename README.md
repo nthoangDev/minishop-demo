@@ -125,6 +125,30 @@ docker-compose.yml   MySQL 8.4
 docker/mysql-init/   script cấp quyền tạo DB test
 ```
 
-## Ảnh chụp / video
+## Ảnh chụp màn hình
 
-Ảnh chụp màn hình (tạo đơn, đổi trạng thái, xem báo cáo) được đính kèm trong email nộp bài.
+Chụp từ bản chạy thật trên MySQL với dữ liệu mẫu.
+
+**1. Tạo đơn** – nhập khách hàng, mặt hàng, số lượng, đơn giá. Thành tiền và ngày tạo do server điền; trạng thái luôn là Mới.
+
+![Tạo đơn](docs/screenshots/01-tao-don.png)
+
+**2. Tạo thành công** – thành tiền được server tính: 12 × 85.000 = 1.020.000, trạng thái Mới.
+
+![Tạo đơn thành công](docs/screenshots/02-tao-don-thanh-cong.png)
+
+**3. Đổi trạng thái** – chọn đơn Mới, dùng action "Đánh dấu Đã giao" (hoặc "Đánh dấu Hủy").
+
+![Đổi trạng thái](docs/screenshots/03-doi-trang-thai.png)
+
+**4. Khóa đơn đã chốt** – chọn cùng lúc một đơn Mới và một đơn Đã giao rồi bấm "Đánh dấu Hủy": đơn Mới đổi được, đơn Đã giao bị từ chối kèm lý do.
+
+![Đơn đã chốt không đổi được](docs/screenshots/04-khoa-don-da-chot.png)
+
+**5. Đơn đã chốt chỉ xem** – không có nút Lưu.
+
+![Đơn đã chốt chỉ xem](docs/screenshots/05-don-da-chot-chi-xem.png)
+
+**6. Báo cáo doanh thu theo ngày** – mỗi ngày một dòng, chỉ tính đơn Đã giao.
+
+![Báo cáo doanh thu](docs/screenshots/06-bao-cao-doanh-thu.png)
