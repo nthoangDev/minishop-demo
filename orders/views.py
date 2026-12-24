@@ -9,7 +9,10 @@ def _parse_date_param(request, name, errors):
     raw = request.GET.get(name, "").strip()
     if not raw:
         return None
-    value = parse_date(raw)
+    try:
+        value = parse_date(raw)  # None neu sai dinh dang
+    except ValueError:  # dung dinh dang nhung ngay khong ton tai, vd 2026-02-30
+        value = None
     if value is None:
         errors.append(f"Ngày không hợp lệ: {raw} (cần dạng YYYY-MM-DD).")
     return value

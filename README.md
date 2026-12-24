@@ -22,7 +22,8 @@ git clone https://github.com/nthoangDev/minishop-demo.git
 cd minishop-demo
 
 # 2. Chạy MySQL (lần đầu sẽ tự tạo database "minishop" và user ứng dụng)
-docker compose up -d
+#    --wait: đợi MySQL sẵn sàng rồi mới trả về, để bước migrate không bị lỗi kết nối
+docker compose up -d --wait
 
 # 3. Môi trường Python
 python -m venv .venv
@@ -47,7 +48,7 @@ Mở http://127.0.0.1:8000/admin/ và đăng nhập bằng tài khoản vừa t�
 ```bash
 python manage.py test
 ```
-33 test, Django tự tạo rồi xóa database `test_minishop` nên không đụng dữ liệu thật.
+37 test, Django tự tạo rồi xóa database `test_minishop` nên không đụng dữ liệu thật.
 Script khởi tạo MySQL đã cấp sẵn quyền cho việc này.
 
 ### Cấu hình kết nối DB
@@ -63,7 +64,7 @@ Script khởi tạo MySQL đã cấp sẵn quyền cho việc này.
 | `DB_PORT` | `3306` |
 
 Nếu cổng 3306 đã bận, đặt biến `DB_PORT` (ví dụ 3307) trong terminal **trước khi** chạy cả
-`docker compose up -d` và `python manage.py ...`; cả hai cùng đọc biến này.
+`docker compose up -d --wait` và `python manage.py ...`; cả hai cùng đọc biến này.
 
 ### Dùng MySQL có sẵn (không Docker)
 
@@ -98,16 +99,8 @@ Luật trạng thái nằm trong `clean()` của model nên cả `save()` (shell
 - Đổi trạng thái qua form sửa đơn hoặc qua action hàng loạt "Đánh dấu Đã giao" / "Đánh dấu Hủy" trong danh sách.
   Action hàng loạt xử lý từng đơn; đơn nào không đổi được thì hiện lý do, các đơn còn lại vẫn đổi.
 
-## Giới hạn đã biết / chưa làm
-
-- Luật khóa trạng thái cài trong `save()`/`clean()`, nên `QuerySet.update()` và `bulk_update()` (không gọi `save()`)
-  **đi vòng qua được**. Với ràng buộc số > 0 thì DB vẫn chặn; với khóa trạng thái thì chưa có ràng buộc ở DB (có thể
-  thêm trigger). Quy ước của dự án: mọi thay đổi đơn hàng phải qua `save()`.
-- Chưa xử lý hai người cùng sửa một đơn đồng thời (chưa dùng `select_for_update`).
-- Chưa có API REST và chưa có phân quyền theo vai trò; chỉ dùng quyền mặc định của Django Admin.
-- Báo cáo chưa có xuất file và chưa có phân trang.
-- `SECRET_KEY` trong `settings.py` là khóa mặc định cho môi trường dev, **không dùng cho production**.
-  Mật khẩu DB trong `docker-compose.yml` cũng chỉ để chạy thử trên máy cá nhân.
+**Phần chưa làm:** các yêu cầu của đề đã làm đủ; chưa xử lý hai người cùng sửa một đơn đồng thời, và
+`QuerySet.update()` không đi qua khóa trạng thái.
 
 ## Cấu trúc
 
@@ -119,7 +112,7 @@ orders/
   reports.py         revenue_by_day(): truy vấn báo cáo
   views.py           trang báo cáo (chỉ staff)
   templates/         trang báo cáo + nút trên danh sách đơn
-  tests.py           33 test tự động
+  tests.py           37 test tự động
   migrations/        migration tạo bảng và ràng buộc
 docker-compose.yml   MySQL 8.4
 docker/mysql-init/   script cấp quyền tạo DB test

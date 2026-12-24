@@ -16,6 +16,8 @@ class Order(models.Model):
         Status.NEW: {Status.DELIVERED, Status.CANCELLED},
     }
     FINAL_STATUSES = {Status.DELIVERED, Status.CANCELLED}
+    AMOUNT_FIELDS = {"quantity", "unit_price", "total"}
+    MAX_TOTAL = Decimal("9999999999999999.99")  # gioi han cua cot total (18 chu so, 2 so le)
 
     customer = models.CharField("Khách hàng", max_length=200)
     item = models.CharField("Mặt hàng", max_length=200)
@@ -44,13 +46,24 @@ class Order(models.Model):
         if self.status != old_status and self.status not in self.ALLOWED_TRANSITIONS[old_status]:
             raise ValidationError({"status": "Không thể chuyển trạng thái theo hướng này."})
 
+    def _check_total_fits(self):
+        # Chi kiem tra khi hai so da hop le; neu sai kieu thi clean_fields() da bao loi rieng.
+        if isinstance(self.quantity, int) and isinstance(self.unit_price, Decimal):
+            if self.quantity * self.unit_price > self.MAX_TOTAL:
+                raise ValidationError("Thành tiền quá lớn, hãy kiểm tra lại số lượng và đơn giá.")
+
     def clean(self):
         super().clean()
         self._check_status_rules()
+        self._check_total_fits()
 
     def save(self, *args, **kwargs):
         self.full_clean(exclude=["total"])
         self.total = self.quantity * self.unit_price
+        # save(update_fields=["quantity"]) phai ghi ca thanh tien, neu khong DB se bi lech.
+        update_fields = kwargs.get("update_fields")
+        if update_fields and self.AMOUNT_FIELDS & set(update_fields):
+            kwargs["update_fields"] = self.AMOUNT_FIELDS | set(update_fields)
         super().save(*args, **kwargs)
 
     def __str__(self):

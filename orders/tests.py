@@ -53,6 +53,21 @@ class TotalTests(TestCase):
         order.refresh_from_db()
         self.assertEqual(order.total, Decimal("10.00"))
 
+    def test_partial_save_of_quantity_also_updates_total(self):
+        order = make_order(quantity=2, unit_price="10")
+        order.quantity = 5
+        order.save(update_fields=["quantity"])
+        order.refresh_from_db()
+        self.assertEqual((order.quantity, order.total), (5, Decimal("50.00")))
+
+    def test_partial_save_of_status_does_not_touch_amounts(self):
+        order = make_order(quantity=2, unit_price="10")
+        order.quantity = 5
+        order.status = Status.DELIVERED
+        order.save(update_fields=["status"])
+        order.refresh_from_db()
+        self.assertEqual((order.status, order.quantity, order.total), (Status.DELIVERED, 2, Decimal("20.00")))
+
     def test_decimal_has_no_float_rounding_error(self):
         order = make_order(quantity=3, unit_price="0.10")
         order.refresh_from_db()
@@ -237,6 +252,14 @@ class AdminTests(TestCase):
         self.assertContains(response, "errorlist")
         self.assertEqual(Order.objects.count(), 0)
 
+    def test_admin_shows_error_when_total_is_too_large(self):
+        response = self.client.post(
+            reverse("admin:orders_order_add"),
+            {"customer": "An", "item": "But", "quantity": "4000000000", "unit_price": "999999999999"},
+        )
+        self.assertContains(response, "Thành tiền quá lớn")
+        self.assertEqual(Order.objects.count(), 0)
+
     def test_change_status_via_admin_form(self):
         order = make_order()
         response = self.client.post(
@@ -284,6 +307,10 @@ class AdminTests(TestCase):
     def test_revenue_report_rejects_bad_date(self):
         response = self.client.get(reverse("revenue_report"), {"from": "abc"})
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "errornote")
+
+    def test_revenue_report_rejects_nonexistent_date(self):
+        response = self.client.get(reverse("revenue_report"), {"from": "2026-02-30"})
         self.assertContains(response, "errornote")
 
     def test_revenue_report_requires_staff_login(self):
